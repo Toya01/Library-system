@@ -1,0 +1,511 @@
+{% extends 'basic.html' %}
+{% load static %}
+{% block title %} Library Management System {% endblock %}
+{% block css %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Library Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #0F172A;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: white;
+        }
+
+        .navbar {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 1rem 5%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo i {
+            color: #FF4136; /* Changed to red accent color */
+        }
+
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 7rem 5% 5rem;
+            position: relative;
+            background: rgba(15, 23, 42, 0.9); /* Same as navbar */
+        }
+
+        .hero-content {
+            width: 50%;
+            z-index: 1;
+        }
+
+        .hero-image {
+            position: absolute;
+            right: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 45%;
+            height: 70vh;
+            border-radius: 0px; /* Changed to sharper edges */
+            box-shadow: 10px 10px 0px rgba(255, 65, 54, 0.7); /* Red offset shadow */
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #1E293B;
+        }
+
+        .hero-image svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .hero-image:hover {
+            transform: translateY(-50%) scale(1.02);
+            box-shadow: 15px 15px 0px rgba(255, 65, 54, 0.8);
+        }
+
+        h1 {
+            color: white;
+            font-size: 4rem; /* Larger text */
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+            font-weight: 700;
+            text-transform: uppercase; /* All caps for impact */
+            letter-spacing: -1px; /* Tighter letter spacing */
+        }
+
+        .highlight {
+            color: #FF4136; /* Changed accent color to red */
+            position: relative;
+            display: inline-block;
+        }
+
+        .highlight::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 6px;
+            background: #FF4136;
+            bottom: -5px;
+            left: 0;
+            transform: skewX(-15deg);
+        }
+
+        .hero-text {
+            color: #CBD5E1;
+            font-size: 1.2rem;
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+            max-width: 600px;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 0px; /* Removed rounded corners */
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: #FF4136; /* Changed to red */
+            color: white;
+            box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #E03730;
+            transform: translate(2px, 2px);
+            box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid #FF4136;
+            box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 65, 54, 0.1);
+            transform: translate(2px, 2px);
+            box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.3);
+        }
+
+        .features {
+            padding: 5rem 5%;
+            background: rgba(15, 23, 42, 0.9); /* Same as navbar */
+        }
+
+        .section-title {
+            color: white;
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 3rem;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 6px;
+            background: #FF4136;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%) skewX(-15deg);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: rgba(15, 23, 42, 1); /* Slightly darker than background */
+            padding: 2rem;
+            border-radius: 0px; /* Sharp corners */
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 5px solid #FF4136;
+            box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-card:hover {
+            transform: translate(-5px, -5px);
+            box-shadow: 10px 10px 0px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: #FF4136; /* Changed to red */
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-title {
+            color: white;
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .feature-text {
+            color: #CBD5E1;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 4rem;
+            padding: 2rem;
+            background: rgba(15, 23, 42, 1); /* Slightly darker than background */
+            border-radius: 0px; /* Sharp corners */
+            box-shadow: 10px 10px 0px rgba(0, 0, 0, 0.3);
+            border-top: 5px solid #FF4136;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            color: #FF4136; /* Changed to red */
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #CBD5E1;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 1024px) {
+            .hero-section {
+                flex-direction: column;
+                padding-top: 5rem;
+                text-align: center;
+            }
+
+            .hero-content {
+                width: 100%;
+                padding: 2rem 0;
+            }
+
+            .hero-image {
+                position: relative;
+                width: 90%;
+                height: 40vh;
+                right: auto;
+                top: auto;
+                transform: none;
+                margin: 2rem auto;
+                box-shadow: 10px 10px 0px rgba(255, 65, 54, 0.7);
+            }
+
+            .hero-image:hover {
+                transform: scale(1.02);
+            }
+
+            .cta-buttons {
+                justify-content: center;
+            }
+
+            h1 {
+                font-size: 3rem;
+            }
+
+            .section-title {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .cta-buttons {
+                flex-direction: column;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 2rem;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-book-reader"></i>
+            LibraryMS
+        </div>
+    </nav>
+
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1>Your Gateway to <span class="highlight">Knowledge</span> and Discovery</h1>
+            <p class="hero-text">Experience a revolutionary way to manage and explore our vast collection of books. Join thousands of readers in their journey of learning and discovery.</p>
+        </div>
+        <div class="hero-image">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+              <!-- Background -->
+              <rect width="800" height="600" fill="#1E293B"/>
+              
+              <!-- Bookshelf -->
+              <rect x="100" y="150" width="600" height="350" fill="#334155" rx="5"/>
+              <rect x="100" y="250" width="600" height="10" fill="#475569"/>
+              <rect x="100" y="350" width="600" height="10" fill="#475569"/>
+              <rect x="100" y="450" width="600" height="10" fill="#475569"/>
+              
+              <!-- Books - Row 1 -->
+              <g>
+                <!-- Book 1 - Animated -->
+                <rect id="book1" x="120" y="170" width="40" height="80" fill="#FF4136" rx="2">
+                  <animate attributeName="y" values="170;160;170" dur="3s" repeatCount="indefinite" />
+                </rect>
+                <rect x="140" y="200" width="2" height="20" fill="#FFD700"/>
+                
+                <!-- Book 2 -->
+                <rect x="165" y="170" width="50" height="80" fill="#2ECC40" rx="2"/>
+                
+                <!-- Book 3 - Animated -->
+                <rect id="book3" x="220" y="170" width="45" height="80" fill="#0074D9" rx="2">
+                  <animate attributeName="y" values="170;155;170" dur="4s" repeatCount="indefinite" />
+                </rect>
+                
+                <!-- More Books -->
+                <rect x="270" y="170" width="35" height="80" fill="#B10DC9" rx="2"/>
+                <rect x="310" y="170" width="55" height="80" fill="#FF851B" rx="2"/>
+                <rect x="370" y="170" width="40" height="80" fill="#7FDBFF" rx="2"/>
+                <rect x="415" y="170" width="45" height="80" fill="#FF4136" rx="2"/>
+                <rect x="465" y="170" width="30" height="80" fill="#3D9970" rx="2"/>
+                <rect x="500" y="170" width="50" height="80" fill="#FF4136" rx="2"/>
+                <rect x="555" y="170" width="45" height="80" fill="#39CCCC" rx="2"/>
+                <rect x="605" y="170" width="40" height="80" fill="#01FF70" rx="2"/>
+                <rect x="650" y="170" width="30" height="80" fill="#F012BE" rx="2"/>
+              </g>
+              
+              <!-- Books - Row 2 -->
+              <g>
+                <rect x="130" y="260" width="35" height="90" fill="#7FDBFF" rx="2"/>
+                <rect x="170" y="260" width="40" height="90" fill="#FF4136" rx="2"/>
+                
+                <!-- Book with sparkle - Animated -->
+                <rect id="magicBook" x="215" y="260" width="50" height="90" fill="#FFDC00" rx="2">
+                  <animate attributeName="fill" values="#FFDC00;#FFE866;#FFF4B3;#FFDC00" dur="3s" repeatCount="indefinite" />
+                </rect>
+                
+                <!-- Sparkle animations -->
+                <g id="sparkle1">
+                  <path d="M240 280 L245 285 L240 290 L235 285 Z" fill="white">
+                    <animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite" />
+                    <animate attributeName="transform" type="rotate" from="0 240 285" to="360 240 285" dur="4s" repeatCount="indefinite" />
+                  </path>
+                </g>
+                
+                <rect x="270" y="260" width="45" height="90" fill="#2ECC40" rx="2"/>
+                <rect x="320" y="260" width="50" height="90" fill="#0074D9" rx="2"/>
+                <rect x="375" y="260" width="40" height="90" fill="#FF851B" rx="2"/>
+                <rect x="420" y="260" width="35" height="90" fill="#B10DC9" rx="2"/>
+                
+                <!-- Moving Book - Animated -->
+                <rect id="movingBook" x="460" y="260" width="45" height="90" fill="#FF4136" rx="2">
+                  <animate attributeName="x" values="460;470;460" dur="5s" repeatCount="indefinite" />
+                </rect>
+                
+                <rect x="510" y="260" width="50" height="90" fill="#3D9970" rx="2"/>
+                <rect x="565" y="260" width="45" height="90" fill="#01FF70" rx="2"/>
+                <rect x="615" y="260" width="40" height="90" fill="#39CCCC" rx="2"/>
+                <rect x="660" y="260" width="30" height="90" fill="#F012BE" rx="2"/>
+              </g>
+              
+              <!-- Books - Row 3 -->
+              <g>
+                <rect x="120" y="360" width="50" height="90" fill="#B10DC9" rx="2"/>
+                <rect x="175" y="360" width="40" height="90" fill="#0074D9" rx="2"/>
+                <rect x="220" y="360" width="35" height="90" fill="#01FF70" rx="2"/>
+                <rect x="260" y="360" width="45" height="90" fill="#FF4136" rx="2"/>
+                <rect x="310" y="360" width="40" height="90" fill="#FFDC00" rx="2"/>
+                
+                <!-- Reading book with emoji - Animated -->
+                <g id="emojiBook">
+                  <rect x="355" y="360" width="60" height="90" fill="#3D9970" rx="2"/>
+                  <text x="385" y="410" font-family="sans-serif" font-size="30" text-anchor="middle" fill="white">📚</text>
+                  <animate attributeName="transform" type="translate" values="0,0; 0,-5; 0,0" dur="2s" repeatCount="indefinite" />
+                </g>
+                
+                <rect x="420" y="360" width="40" height="90" fill="#7FDBFF" rx="2"/>
+                <rect x="465" y="360" width="50" height="90" fill="#FF851B" rx="2"/>
+                <rect x="520" y="360" width="45" height="90" fill="#FF4136" rx="2"/>
+                <rect x="570" y="360" width="35" height="90" fill="#2ECC40" rx="2"/>
+                <rect x="610" y="360" width="40" height="90" fill="#0074D9" rx="2"/>
+                <rect x="655" y="360" width="30" height="90" fill="#B10DC9" rx="2"/>
+              </g>
+              
+              <!-- Floating icons -->
+              <g id="icons">
+                <text x="200" y="110" font-family="sans-serif" font-size="40" fill="#FF4136">📖</text>
+                <animateTransform attributeName="transform" type="translate" values="0,0; 0,-10; 0,0" dur="4s" repeatCount="indefinite" />
+                
+                <text x="400" y="100" font-family="sans-serif" font-size="40" fill="#FF4136">🔍</text>
+                <animateTransform attributeName="transform" type="translate" values="0,0; 10,0; 0,0" dur="5s" repeatCount="indefinite" />
+                
+                <text x="600" y="120" font-family="sans-serif" font-size="40" fill="#FF4136">💡</text>
+                <animateTransform attributeName="transform" type="rotate" values="0,600,120; 20,600,120; 0,600,120" dur="3s" repeatCount="indefinite" />
+              </g>
+              
+              <!-- Title -->
+              <text x="400" y="520" font-family="Poppins, sans-serif" font-size="36" text-anchor="middle" fill="white" font-weight="bold">EXPLORE OUR LIBRARY</text>
+              
+              <!-- Tagline -->
+              <text x="400" y="550" font-family="Poppins, sans-serif" font-size="20" text-anchor="middle" fill="#CBD5E1">Discover. Learn. Grow.</text>
+            
+              <!-- Reading circle pulse -->
+              <circle cx="400" cy="50" r="20" fill="#FF4136" opacity="0.8">
+                <animate attributeName="r" values="20;30;20" dur="2s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0.8;0.2;0.8" dur="2s" repeatCount="indefinite" />
+              </circle>
+            </svg>
+        </div>
+    </section>
+
+    <section class="features">
+        <h2 class="section-title">Why Choose Our Library</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fas fa-book feature-icon"></i>
+                <h3 class="feature-title">Vast Collection</h3>
+                <p class="feature-text">Access thousands of books across multiple genres, from classics to contemporary bestsellers.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-clock feature-icon"></i>
+                <h3 class="feature-title">24/7 Access</h3>
+                <p class="feature-text">Manage your account, reserve books, and track your reading progress anytime, anywhere.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-mobile-alt feature-icon"></i>
+                <h3 class="feature-title">Digital Experience</h3>
+                <p class="feature-text">Enjoy a seamless digital experience with our modern, user-friendly interface.</p>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number">10,000+</div>
+                <div class="stat-label">Books Available</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">5,000+</div>
+                <div class="stat-label">Active Members</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">99%</div>
+                <div class="stat-label">Satisfaction Rate</div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>
+{% endblock %}

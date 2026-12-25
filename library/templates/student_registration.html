@@ -1,0 +1,393 @@
+{% extends 'basic.html' %}
+{% load static %}
+{% block title %} Library Management System {% endblock %}
+{% block css %}
+<style>
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    
+    .registration-container {
+        min-height: calc(100vh - 56px);
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        padding: 40px 0;
+        margin: 0;
+    }
+    
+    .registration-form {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 30px 40px;
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        border-radius: 15px;
+        background-color: #fff;
+        animation: fadeIn 0.8s ease-out;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .form-title {
+        margin-bottom: 30px;
+        color: #2575fc;
+        position: relative;
+        display: inline-block;
+    }
+    
+    .form-title::after {
+        content: "";
+        position: absolute;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(90deg, #6a11cb, #2575fc);
+        bottom: -5px;
+        left: 0;
+        animation: pulse 2s infinite;
+    }
+    
+    .form-control {
+        border-radius: 8px;
+        border: 1px solid #e1e5eb;
+        padding: 12px 15px;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        border-color: #6a11cb;
+        box-shadow: 0 0 0 0.25rem rgba(106, 17, 203, 0.25);
+    }
+    
+    .btn-register {
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        color: white;
+        border: none;
+        padding: 12px 35px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-register:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 7px 15px rgba(106, 17, 203, 0.4);
+    }
+    
+    .btn-register:active {
+        transform: translateY(0);
+    }
+    
+    .form-section {
+        transition: all 0.4s ease;
+        transform-origin: top center;
+    }
+    
+    .form-section:hover {
+        transform: translateY(-5px);
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+        display: flex;
+        align-items: center;
+    }
+    
+    .emoji-icon {
+        margin-right: 8px;
+        font-size: 1.2rem;
+        animation: float 3s ease-in-out infinite;
+    }
+    
+    .form-header-emoji {
+        font-size: 2rem;
+        margin-right: 10px;
+        animation: float 3s ease-in-out infinite;
+        display: inline-block;
+        vertical-align: middle;
+    }
+    
+    .decorative-shape {
+        position: absolute;
+        border-radius: 50%;
+        background: linear-gradient(135deg, rgba(106, 17, 203, 0.1), rgba(37, 117, 252, 0.1));
+        z-index: 0;
+    }
+    
+    .shape-1 {
+        width: 300px;
+        height: 300px;
+        top: -150px;
+        right: -150px;
+    }
+    
+    .shape-2 {
+        width: 200px;
+        height: 200px;
+        bottom: -100px;
+        left: -100px;
+    }
+    
+    .login-link {
+        color: #6a11cb;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .login-link:hover {
+        color: #2575fc;
+        text-decoration: underline;
+    }
+    
+    /* Custom file input styling */
+    .file-input-container {
+        position: relative;
+        overflow: hidden;
+        display: inline-block;
+        width: 100%;
+    }
+    
+    .file-input-container input[type="file"] {
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+    
+    .file-input-trigger {
+        display: block;
+        padding: 12px 15px;
+        background: #f8f9fa;
+        border: 1px dashed #ced4da;
+        border-radius: 8px;
+        text-align: center;
+        color: #6c757d;
+        transition: all 0.3s ease;
+    }
+    
+    .file-input-container:hover .file-input-trigger {
+        background: #e9ecef;
+        border-color: #6a11cb;
+    }
+    
+    .field-icon {
+        width: 40px;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+{% block body %}
+<div class="registration-container py-4">
+    <div class="container">
+        <div class="registration-form">
+            <div class="decorative-shape shape-1"></div>
+            <div class="decorative-shape shape-2"></div>
+            
+            <form method="POST" enctype="multipart/form-data"> {% csrf_token %}
+                {% csrf_token %}
+                <h1 class="text-center form-title">
+                    <span class="form-header-emoji">📚</span>
+                    <u>Student Registration</u>
+                </h1>
+                
+                {% if messages %}
+                    <div class="messages">
+                        {% for message in messages %}
+                            <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                
+                <div class="form-section">
+                    <div class="row mt-4">
+                        <div class="form-group col-md-12">
+                            <label class="form-label">
+                                <span class="emoji-icon">👤</span> <i style="font-weight: bold;">Username</i>
+                            </label>
+                            <input type="text" class="form-control mt-2" name="username" placeholder="Enter Username" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="row mt-4">
+                        <div class="form-group col-md-6">
+                            <label class="form-label">
+                                <span class="emoji-icon">📝</span> <i style="font-weight: bold;">First Name</i>
+                            </label>
+                            <input type="text" class="form-control mt-2" name="first_name" placeholder="Enter First Name" required>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label class="form-label">
+                                <span class="emoji-icon">📝</span> <i style="font-weight: bold;">Last Name</i>
+                            </label>
+                            <input type="text" class="form-control mt-2" name="last_name" placeholder="Enter Last Name" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="row mt-4">
+                        <div class="form-group col-md-6">
+                            <label class="form-label">
+                                <span class="emoji-icon">📧</span> <i style="font-weight: bold;">Email</i>
+                            </label>
+                            <input type="email" class="form-control mt-2" name="email" placeholder="Enter Email" required>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label class="form-label">
+                                <span class="emoji-icon">📱</span> <i style="font-weight: bold;">Mobile Number</i>
+                            </label>
+                            <input type="number" class="form-control mt-2" name="phone" placeholder="Enter Mobile Number" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="row mt-4">
+                        <div class="form-group col-md-6">
+                            <label class="form-label">
+                                <span class="emoji-icon">🏛️</span> <i style="font-weight: bold;">Branch Name</i>
+                            </label>
+                            <input type="text" class="form-control mt-2" name="branch" placeholder="Enter Branch Name" required>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label class="form-label">
+                                <span class="emoji-icon">🎓</span> <i style="font-weight: bold;">Class Name</i>
+                            </label>
+                            <input type="text" class="form-control mt-2" name="classroom" placeholder="Enter Class Name" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="row mt-4">
+                        <div class="form-group col-md-12">
+                            <label class="form-label">
+                                <span class="emoji-icon">🔢</span> <i style="font-weight: bold;">Roll Number</i>
+                            </label>
+                            <input type="text" class="form-control mt-2" name="roll_no" placeholder="Enter Roll Number" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="row mt-4">
+                        <div class="form-group col-md-6">
+                            <label class="form-label">
+                                <span class="emoji-icon">🔒</span> <i style="font-weight: bold;">Password</i>
+                            </label>
+                            <input type="password" class="form-control mt-2" name="password" placeholder="Enter Password" required>
+                            <small class="form-text text-muted">Password must be at least 8 characters long.</small>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label class="form-label">
+                                <span class="emoji-icon">🔐</span> <i style="font-weight: bold;">Confirm Password</i>
+                            </label>
+                            <input type="password" class="form-control mt-2" name="confirm_password" placeholder="Confirm Password" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="row mt-4">
+                        <div class="form-group col-md-12">
+                            <label class="form-label">
+                                <span class="emoji-icon">📷</span> <i style="font-weight: bold;">Profile Image</i>
+                            </label>
+                            <div class="file-input-container">
+                                <div class="file-input-trigger">
+                                    <i class="fas fa-cloud-upload-alt me-2"></i> Choose your profile picture
+                                </div>
+                                <input type="file" class="form-control" name="image" id="profile-image">
+                            </div>
+                            <div id="file-name" class="mt-2 text-muted small"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-5">
+                    <button type="submit" class="btn btn-register">
+                        <i class="fas fa-user-plus me-2"></i> Register
+                    </button>
+                </div>
+                
+                <div class="mt-4 text-center">
+                    <p>Already have an account? <a href="{% url 'student_login' %}" class="login-link">Login here <i class="fas fa-sign-in-alt"></i></a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block js %}
+<script>
+    // Password match validation
+    const password = document.querySelector('input[name="password"]');
+    const confirmPassword = document.querySelector('input[name="confirm_password"]');
+    const form = document.querySelector('form');
+    
+    form.addEventListener('submit', function(event) {
+        if (password.value !== confirmPassword.value) {
+            event.preventDefault();
+            alert("Passwords do not match!");
+        }
+    });
+    
+    // Animation for form sections
+    document.addEventListener('DOMContentLoaded', function() {
+        const sections = document.querySelectorAll('.form-section');
+        
+        sections.forEach((section, index) => {
+            section.style.opacity = '0';
+            setTimeout(() => {
+                section.style.opacity = '1';
+                section.style.animation = `fadeIn 0.5s ease-out forwards`;
+            }, 100 * (index + 1));
+        });
+    });
+    
+    // File input display
+    document.getElementById('profile-image').addEventListener('change', function() {
+        const fileName = this.files[0]?.name;
+        if (fileName) {
+            document.getElementById('file-name').textContent = 'Selected file: ' + fileName;
+        } else {
+            document.getElementById('file-name').textContent = '';
+        }
+    });
+    
+    // Add input focus animations
+    const inputs = document.querySelectorAll('.form-control');
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.querySelector('.form-label .emoji-icon').style.animation = 'pulse 0.5s infinite';
+        });
+        
+        input.addEventListener('blur', function() {
+            this.parentElement.querySelector('.form-label .emoji-icon').style.animation = 'float 3s ease-in-out infinite';
+        });
+    });
+</script>
+{% endblock %}

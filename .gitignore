@@ -1,0 +1,9 @@
+# local data and uploads: never commit these
+db.sqlite3
+library/media/
+.env
+
+__pycache__/
+*.pyc
+venv/
+.venv/

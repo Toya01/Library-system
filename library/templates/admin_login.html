@@ -1,0 +1,269 @@
+{% extends 'basic.html' %}
+{% load static %}
+{% block title %} Library Management System {% endblock %}
+{% block css %}
+<style>
+    .login-wrapper {
+        min-height: calc(100vh - 56px); /* Assuming navbar is 56px tall, adjust as needed */
+        background-color: #f5f7fa;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+    }
+    
+    .login-container {
+        width: 100%;
+        height: calc(100vh - 56px);
+        margin: 0;
+        max-width: 100%;
+        padding: 0;
+    }
+    
+    .form-side {
+        padding: 50px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background-color: white;
+        height: 100%;
+    }
+    
+    .image-side {
+        height: 100%;
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 40px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .image-side::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('https://cdnjs.cloudflare.com/ajax/libs/simple-line-icons/2.5.5/images/book-open.svg') no-repeat;
+        background-size: 400px;
+        background-position: center;
+        opacity: 0.1;
+        z-index: 0;
+        transform: rotate(-10deg) scale(1.5);
+    }
+    
+    .content-wrapper {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+    }
+    
+    .book-icon {
+        font-size: 90px;
+        margin-bottom: 30px;
+        text-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+    
+    .image-side h2 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    
+    .image-side p {
+        font-size: 1.1rem;
+        max-width: 80%;
+        margin: 0 auto 20px;
+        line-height: 1.6;
+    }
+    
+    .feature-list {
+        text-align: left;
+        margin: 30px auto;
+        width: 80%;
+    }
+    
+    .feature-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .feature-icon {
+        margin-right: 10px;
+        font-size: 20px;
+        background-color: rgba(255,255,255,0.2);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .form-title {
+        color: #333;
+        margin-bottom: 30px;
+        font-weight: 700;
+    }
+    
+    .form-control {
+        height: 50px;
+        border-radius: 8px;
+        font-size: 1rem;
+        border: 1px solid #e1e5eb;
+    }
+
+    .form-control:focus {
+        border-color: #6a11cb;
+        box-shadow: 0 0 0 0.25rem rgba(106, 17, 203, 0.25);
+    }
+    
+    .btn-login {
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        color: white;
+        border: none;
+        height: 50px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1rem;
+        padding: 0 30px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(106, 17, 203, 0.4);
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    .alert-note {
+        background-color: rgba(255, 193, 7, 0.1);
+        border-left: 4px solid #ffc107;
+        padding: 15px;
+        margin-bottom: 30px;
+        border-radius: 4px;
+    }
+    
+    .decorative-dots {
+        position: absolute;
+        width: 200px;
+        height: 200px;
+        background-image: radial-gradient(circle, rgba(255,255,255,0.15) 10%, transparent 10%);
+        background-size: 20px 20px;
+        opacity: 0.5;
+    }
+    
+    .dots-1 {
+        top: 10%;
+        right: 10%;
+    }
+    
+    .dots-2 {
+        bottom: 10%;
+        left: 10%;
+    }
+    
+    .divider {
+        width: 60px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.5);
+        margin: 20px auto;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="login-wrapper">
+    <div class="container-fluid login-container">
+        <div class="row h-100">
+            <!-- Left side with form -->
+            <div class="col-lg-5 col-md-6 form-side">
+                <div class="px-md-5">
+                    <h1 class="form-title text-center"><u>Admin Login</u></h1>
+                    
+                    <div class="alert-note">
+                        <p class="mb-0"><b>Note:</b> Only the admin can login from here. No student will be allowed to login.</p>
+                    </div>
+                    
+                    <form method="POST"> {% csrf_token %}
+                        <div class="row mt-4">
+                            <div class="form-group col-md-12">
+                                <label class="form-label"><i style="font-weight: bold;">Username</i></label>
+                                <input type="text" class="form-control mt-2" name="username" placeholder="Enter Username" required>
+                            </div>
+                        </div>
+    
+                        <div class="row mt-4">
+                            <div class="form-group col-md-12">
+                                <label class="form-label"><i style="font-weight: bold;">Password</i></label>
+                                <input type="password" class="form-control mt-2" name="password" placeholder="Enter Password" required>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-login mt-4 w-100">Login</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Right side with interesting content -->
+            <div class="col-lg-7 col-md-6 image-side">
+                <div class="decorative-dots dots-1"></div>
+                <div class="decorative-dots dots-2"></div>
+                
+                <div class="content-wrapper">
+                    <i class="fas fa-book-reader book-icon"></i>
+                    <h2>Library Management System</h2>
+                    <div class="divider"></div>
+                    <p>Welcome to your comprehensive library administration portal</p>
+    
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div>Manage your entire book collection with ease</div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div>Track student borrowing activities and history</div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <div>Generate comprehensive reports and analytics</div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-bell"></i>
+                            </div>
+                            <div>Set up automatic notifications for overdue books</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+    {% if alert %}
+    alert("Invalid Username or Password.")
+    document.location = "/admin_login"
+    {% endif %}
+</script>
+{% endblock %}
