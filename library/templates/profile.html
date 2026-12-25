@@ -1,4 +1,5 @@
 {% extends 'student_navbar.html' %}
+{% load static %}
 
 {% block title %} Profile {% endblock %}
 
@@ -204,7 +205,11 @@
 <div class="container profile-container">
   <div class="profile-header">
     <div class="profile-image-container">
+      {% if user.student.image %}
       <img src="{{user.student.image.url}}" alt="Profile Picture" class="profile-image">
+      {% else %}
+      <img src="{% static 'students.png' %}" alt="Default profile picture" class="profile-image">
+      {% endif %}
     </div>
     <div>
       <div class="student-badge"><i class="fas fa-user-graduate mr-1"></i> Student</div>

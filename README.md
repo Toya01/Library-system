@@ -53,6 +53,8 @@ Open http://127.0.0.1:8000.
 - **Librarian:** choose **Admin Login** and use the superuser account you just created.
 - **Student:** choose **Register**, fill in the form with a profile photo, then use **Student Login**.
 
+To run the tests: `python manage.py test`
+
 ## Settings
 
 The app runs without any of these. Set them as environment variables when you need them, and never commit their values.

@@ -181,18 +181,16 @@
             </tr>
         </thead>
         <tbody>
-            {% for i in li1 %}
+            {% for row in issued_books %}
             <tr class="text-center">
                 <td>{{forloop.counter}}.</td>
-                <td>{{i.0}}</td>
-                <td>{{i.1}}</td>
-                <td>{{i.2}}</td>
-                <td>{{i.3}}</td>
-                {% endfor %}
-                {% for i in li2 %}
-                <td>{{i.0}}</td>
-                <td>{{i.1}}</td>
-                <td>Rs {{i.2}}</td>
+                <td>{{request.user.id}}</td>
+                <td>{{request.user.get_full_name}}</td>
+                <td>{{row.book.name}}</td>
+                <td>{{row.book.author}}</td>
+                <td>{{row.issue.issued_date}}</td>
+                <td>{{row.issue.expiry_date}}</td>
+                <td>Rs {{row.fine}}</td>
             </tr>
             {% endfor %}
         </tbody>

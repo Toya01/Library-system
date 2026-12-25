@@ -5,7 +5,8 @@ from .forms import IssueBookForm
 from django.contrib.auth import authenticate, login, logout
 from . import forms, models
 from datetime import date
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.views.decorators.http import require_POST
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.utils.crypto import get_random_string
@@ -19,6 +20,10 @@ from django.shortcuts import render
 
 
 from .forms import OTPForm  # This assumes OTPForm is in the same 'library' app.
+
+
+# Only librarians (superusers) may open these views; everyone else is sent to the admin login
+admin_required = user_passes_test(lambda user: user.is_superuser, login_url='/admin_login')
 
 
 # Function to generate and send OTP to user's email
@@ -76,7 +81,7 @@ def verify_otp(request):
 def index(request):
     return render(request, "index.html")
 
-@login_required(login_url = '/admin_login')
+@admin_required
 def add_book(request):
     if request.method == "POST":
         name = request.POST['name']
@@ -90,17 +95,17 @@ def add_book(request):
         return render(request, "add_book.html", {'alert':alert})
     return render(request, "add_book.html")
 
-@login_required(login_url = '/admin_login')
+@admin_required
 def view_books(request):
     books = Book.objects.all()
     return render(request, "view_books.html", {'books':books})
 
-@login_required(login_url = '/admin_login')
+@admin_required
 def view_students(request):
     students = Student.objects.all()
     return render(request, "view_students.html", {'students':students})
 
-@login_required(login_url = '/admin_login')
+@admin_required
 def issue_book(request):
     form = forms.IssueBookForm()
     if request.method == "POST":
@@ -115,7 +120,7 @@ def issue_book(request):
     return render(request, "issue_book.html", {'form':form})
 
 
-@login_required(login_url='/admin_login')
+@admin_required
 def view_issued_book(request):
     issuedBooks = IssuedBook.objects.all()
     
@@ -142,7 +147,7 @@ def view_issued_book(request):
         # Check if there are books and students to avoid index errors
         if books and students:
             for book, student in zip(books, students):
-                t = (student.user, student.user_id, book.name, book.isbn, i.issued_date, i.expiry_date, fine)
+                t = (student.user, student.user_id, book.name, book.isbn, i.issued_date, i.expiry_date, fine, i.id)
                 details.append(t)
     
     return render(request, "view_issued_book.html", {'issuedBooks': issuedBooks, 'details': details})
@@ -150,26 +155,16 @@ def view_issued_book(request):
 
 @login_required(login_url = '/student_login')
 def student_issued_books(request):
-    student = Student.objects.filter(user_id=request.user.id)
-    issuedBooks = IssuedBook.objects.filter(student_id=student[0].user_id)
-    li1 = []
-    li2 = []
+    issued_books = []
 
-    for i in issuedBooks:
-        books = Book.objects.filter(isbn=i.isbn)
-        for book in books:
-            t=(request.user.id, request.user.get_full_name, book.name,book.author)
-            li1.append(t)
+    # One row per issued book, each with its own dates and fine
+    for issue in IssuedBook.objects.filter(student_id=request.user.id):
+        days = (date.today() - issue.issued_date).days
+        fine = (days - 14) * 5 if days > 14 else 0
+        for book in Book.objects.filter(isbn=issue.isbn):
+            issued_books.append({'book': book, 'issue': issue, 'fine': fine})
 
-        days=(date.today()-i.issued_date)
-        d=days.days
-        fine=0
-        if d>15:
-            day=d-14
-            fine=day*5
-        t=(issuedBooks[0].issued_date, issuedBooks[0].expiry_date, fine)
-        li2.append(t)
-    return render(request,'student_issued_books.html',{'li1':li1, 'li2':li2})
+    return render(request, 'student_issued_books.html', {'issued_books': issued_books})
 
 @login_required(login_url = '/student_login')
 def profile(request):
@@ -196,15 +191,25 @@ def edit_profile(request):
         return render(request, "edit_profile.html", {'alert':alert})
     return render(request, "edit_profile.html")
 
+@admin_required
+@require_POST
 def delete_book(request, myid):
     books = Book.objects.filter(id=myid)
     books.delete()
     return redirect("/view_books")
 
+@admin_required
+@require_POST
 def delete_student(request, myid):
     students = Student.objects.filter(id=myid)
     students.delete()
     return redirect("/view_students")
+
+@admin_required
+@require_POST
+def delete_issue(request, myid):
+    IssuedBook.objects.filter(id=myid).delete()
+    return redirect("/view_issued_book")
 
 def change_password(request):
     if request.method == "POST":

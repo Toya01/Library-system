@@ -215,10 +215,13 @@
                     <td><span class="isbn-number">{{book.isbn}}</span></td>
                     <td><span class="category-badge">{{book.category}}</span></td>
                     <td>
-                        <a href="/delete_book/{{book.id}}/" class="btn btn-delete" 
-                           onclick="return confirmDelete(event, '{{book.name}}')">
-                            <i class="fas fa-trash-alt"></i> Delete
-                        </a>
+                        <form method="post" action="{% url 'delete_book' book.id %}"
+                              onsubmit="return confirmDelete(event, '{{book.name|escapejs}}')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-delete">
+                                <i class="fas fa-trash-alt"></i> Delete
+                            </button>
+                        </form>
                     </td>
                 </tr>
                 {% endfor %}
@@ -264,6 +267,7 @@
     
     function confirmDelete(event, bookName) {
         event.preventDefault();
+        const form = event.target;
         
         if (typeof Swal !== 'undefined') {
             // Use SweetAlert if available
@@ -277,13 +281,13 @@
                 confirmButtonText: 'Yes, delete it!'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    window.location.href = event.target.closest('a').href;
+                    form.submit();
                 }
             });
         } else {
             // Fallback to standard confirm
             if (confirm(`Are you sure you want to delete "${bookName}"?`)) {
-                window.location.href = event.target.closest('a').href;
+                form.submit();
             }
         }
         
